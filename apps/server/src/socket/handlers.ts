@@ -28,7 +28,7 @@ function safeOn(
   handler: (payload: SocketPayload) => Promise<void> | void
 ): void {
   socket.on(event, payload => {
-    void Promise.resolve(handler(payload as SocketPayload)).catch(error => {
+    void Promise.resolve().then(() => handler(payload as SocketPayload)).catch(error => {
       console.error(`Socket handler failed for ${event}`, error);
       emitSocketError(socket);
     });
@@ -37,6 +37,16 @@ function safeOn(
 
 function payloadString(payload: SocketPayload, key: string, fallback: unknown = ''): string {
   return String(payload?.[key] ?? fallback ?? '');
+}
+
+function boundSessionCode(socket: Socket, payload: SocketPayload): string | undefined {
+  const bound = String(socket.data.sessionCode ?? '').trim().toUpperCase();
+  const requested = payloadString(payload, 'code', bound).trim().toUpperCase();
+  if (!bound || requested !== bound) {
+    emitSocketError(socket, 'Game action must target your joined Smoke Circle');
+    return undefined;
+  }
+  return bound;
 }
 
 function payloadSettings(payload: SocketPayload): Partial<GameSettings> | undefined {
@@ -114,7 +124,8 @@ export function registerSocketHandlers(io: Server, store: SessionStore): void {
     });
 
     safeOn(socket, Events.SESSION_KICK_PLAYER, async payload => {
-      const code = payloadString(payload, 'code', socket.data.sessionCode).trim().toUpperCase();
+      const code = boundSessionCode(socket, payload);
+      if (!code) return;
       const hostId = boundPlayerId(socket);
       if (!hostId) return emitSocketError(socket, 'Join a Smoke Circle before managing players');
       const targetPlayerId = payloadString(payload, 'targetPlayerId');
@@ -129,11 +140,13 @@ export function registerSocketHandlers(io: Server, store: SessionStore): void {
     });
 
     safeOn(socket, Events.GAME_START, async payload => {
-      const code = payloadString(payload, 'code', socket.data.sessionCode).trim().toUpperCase();
+      const code = boundSessionCode(socket, payload);
+      if (!code) return;
       const playerId = boundPlayerId(socket);
       if (!playerId) return emitSocketError(socket, 'Join a Smoke Circle before using game actions');
       const session = await store.getSession(code);
       if (!session) return emitSocketError(socket, 'Smoke Circle not found');
+      if (session.game?.started) return emitSocketError(socket, 'Game already started; use rematch after the round ends');
       const start = canStartRound(session.players, session.hostId, playerId);
       if (!start.ok) return emitSocketError(socket, start.reason);
 
@@ -146,7 +159,8 @@ export function registerSocketHandlers(io: Server, store: SessionStore): void {
     });
 
     safeOn(socket, Events.GAME_REMATCH, async payload => {
-      const code = payloadString(payload, 'code', socket.data.sessionCode).trim().toUpperCase();
+      const code = boundSessionCode(socket, payload);
+      if (!code) return;
       const playerId = boundPlayerId(socket);
       if (!playerId) return emitSocketError(socket, 'Join a Smoke Circle before using game actions');
       const session = await store.getSession(code);
@@ -165,7 +179,8 @@ export function registerSocketHandlers(io: Server, store: SessionStore): void {
     });
 
     safeOn(socket, Events.GAME_PLAY_CARD, async payload => {
-      const code = payloadString(payload, 'code', socket.data.sessionCode).trim().toUpperCase();
+      const code = boundSessionCode(socket, payload);
+      if (!code) return;
       const playerId = boundPlayerId(socket);
       if (!playerId) return emitSocketError(socket, 'Join a Smoke Circle before using game actions');
       const session = await store.getSession(code);
@@ -193,7 +208,8 @@ export function registerSocketHandlers(io: Server, store: SessionStore): void {
     });
 
     safeOn(socket, Events.GAME_DRAW_CARD, async payload => {
-      const code = payloadString(payload, 'code', socket.data.sessionCode).trim().toUpperCase();
+      const code = boundSessionCode(socket, payload);
+      if (!code) return;
       const playerId = boundPlayerId(socket);
       if (!playerId) return emitSocketError(socket, 'Join a Smoke Circle before using game actions');
       const session = await store.getSession(code);
@@ -208,7 +224,8 @@ export function registerSocketHandlers(io: Server, store: SessionStore): void {
     });
 
     safeOn(socket, Events.GAME_CALL_THC_U_KNOW, async payload => {
-      const code = payloadString(payload, 'code', socket.data.sessionCode).trim().toUpperCase();
+      const code = boundSessionCode(socket, payload);
+      if (!code) return;
       const playerId = boundPlayerId(socket);
       if (!playerId) return emitSocketError(socket, 'Join a Smoke Circle before using game actions');
       const session = await store.getSession(code);
@@ -228,7 +245,8 @@ export function registerSocketHandlers(io: Server, store: SessionStore): void {
     });
 
     safeOn(socket, Events.CHAT_SEND, async payload => {
-      const code = payloadString(payload, 'code', socket.data.sessionCode).trim().toUpperCase();
+      const code = boundSessionCode(socket, payload);
+      if (!code) return;
       const playerId = boundPlayerId(socket);
       if (!playerId) return emitSocketError(socket, 'Join a Smoke Circle before using game actions');
       const session = await store.getSession(code);
