@@ -32,4 +32,17 @@ for (const source of [memoryStore, redisStore]) {
   );
 }
 
+// Reject room substitution for every authenticated game or chat action.
+assert.match(handlers, /function boundSessionCode[\s\S]*?socket\.data\.sessionCode[\s\S]*?requested !== bound/, 'room authority must come from the joined socket');
+for (const event of ['SESSION_KICK_PLAYER', 'GAME_START', 'GAME_REMATCH', 'GAME_PLAY_CARD', 'GAME_DRAW_CARD', 'GAME_CALL_THC_U_KNOW', 'CHAT_SEND']) {
+  const start = handlers.indexOf('safeOn(socket, Events.' + event + ',');
+  assert.notEqual(start, -1, event + ' handler must exist');
+  const next = handlers.indexOf('safeOn(socket, Events.', start + 1);
+  const body = handlers.slice(start, next === -1 ? undefined : next);
+  assert.match(body, /const code = boundSessionCode\(socket, payload\);\s*if \(!code\) return;/, event + ' must reject mismatched room before accessing state');
+}
+const startHandler = handlers.slice(handlers.indexOf('safeOn(socket, Events.GAME_START,'), handlers.indexOf('safeOn(socket, Events.GAME_REMATCH,'));
+assert.match(startHandler, /if \(session\.game\?\.started\) return emitSocketError[\s\S]*?createGameState/, 'duplicate start must not replace a started match');
+assert.match(handlers, /Promise\.resolve\(\)\.then\(\(\) => handler/, 'safeOn must catch synchronous handler exceptions too');
+
 console.log('THC U Know socket-bound player authority contract passed.');
