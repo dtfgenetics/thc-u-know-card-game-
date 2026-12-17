@@ -99,7 +99,7 @@ export class RedisSessionStore implements SessionStore {
 
     const existingById = playerId ? session.players.find(player => player.id === playerId) : undefined;
     if (existingById && playerId) {
-      if (resumeToken !== session.resumeTokens?.[playerId]) {
+      if (!resumeToken || resumeToken !== session.resumeTokens?.[playerId]) {
         return { error: 'Unable to resume this player session' };
       }
       const players = session.players.map(player =>
@@ -119,7 +119,8 @@ export class RedisSessionStore implements SessionStore {
       return { error: 'That player name is already taken in this Smoke Circle' };
     }
 
-    const player = createPlayer(normalizedName, false, playerId);
+    // A client-provided ID is only a resume hint, never a new player identity.
+    const player = createPlayer(normalizedName, false);
     const nextResumeToken = randomUUID();
     const updated = await this.saveSession({
       ...session,
@@ -134,7 +135,7 @@ export class RedisSessionStore implements SessionStore {
     if (!session) return { error: 'Smoke Circle not found' };
     const player = session.players.find(item => item.id === playerId);
     if (!player) return { error: 'Player is not part of this Smoke Circle' };
-    if (resumeToken !== session.resumeTokens?.[playerId]) {
+    if (!resumeToken || resumeToken !== session.resumeTokens?.[playerId]) {
       return { error: 'Unable to resume this player session' };
     }
     const players = session.players.map(item => (item.id === playerId ? { ...item, connected: true } : item));
