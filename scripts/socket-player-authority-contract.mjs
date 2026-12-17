@@ -45,4 +45,10 @@ const startHandler = handlers.slice(handlers.indexOf('safeOn(socket, Events.GAME
 assert.match(startHandler, /if \(session\.game\?\.started\) return emitSocketError[\s\S]*?createGameState/, 'duplicate start must not replace a started match');
 assert.match(handlers, /Promise\.resolve\(\)\.then\(\(\) => handler/, 'safeOn must catch synchronous handler exceptions too');
 
+assert.match(handlers, /const roomActions = new Map<string, Promise<void>>\(\)/, 'room actions must share a process-wide queue');
+assert.match(handlers, /previous\.catch\(\(\) => undefined\)\.then\(action\)/, 'failed actions must not poison the next queued action');
+assert.match(handlers, /roomActions\.get\(code\) === current\) roomActions\.delete\(code\)/, 'only the last queued action may clean up its room');
+assert.match(handlers, /enqueueRoomAction\(code, \(\) => handler\(input\)\)/, 'socket events must enter the room queue');
+assert.match(handlers, /socket\.on\('disconnect'[\s\S]*?enqueueRoomAction\(code, async/, 'disconnect updates must share the same room queue');
+
 console.log('THC U Know socket-bound player authority contract passed.');
