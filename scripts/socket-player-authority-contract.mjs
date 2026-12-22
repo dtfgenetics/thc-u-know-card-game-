@@ -32,4 +32,23 @@ for (const source of [memoryStore, redisStore]) {
   );
 }
 
+// Reject room substitution for every authenticated game or chat action.
+assert.match(handlers, /function boundSessionCode[\s\S]*?socket\.data\.sessionCode[\s\S]*?requested !== bound/, 'room authority must come from the joined socket');
+for (const event of ['SESSION_KICK_PLAYER', 'GAME_START', 'GAME_REMATCH', 'GAME_PLAY_CARD', 'GAME_DRAW_CARD', 'GAME_CALL_THC_U_KNOW', 'CHAT_SEND']) {
+  const start = handlers.indexOf('safeOn(socket, Events.' + event + ',');
+  assert.notEqual(start, -1, event + ' handler must exist');
+  const next = handlers.indexOf('safeOn(socket, Events.', start + 1);
+  const body = handlers.slice(start, next === -1 ? undefined : next);
+  assert.match(body, /const code = boundSessionCode\(socket, payload\);\s*if \(!code\) return;/, event + ' must reject mismatched room before accessing state');
+}
+const startHandler = handlers.slice(handlers.indexOf('safeOn(socket, Events.GAME_START,'), handlers.indexOf('safeOn(socket, Events.GAME_REMATCH,'));
+assert.match(startHandler, /if \(session\.game\?\.started\) return emitSocketError[\s\S]*?createGameState/, 'duplicate start must not replace a started match');
+assert.match(handlers, /Promise\.resolve\(\)\.then\(\(\) => handler/, 'safeOn must catch synchronous handler exceptions too');
+
+assert.match(handlers, /const roomActions = new Map<string, Promise<void>>\(\)/, 'room actions must share a process-wide queue');
+assert.match(handlers, /previous\.catch\(\(\) => undefined\)\.then\(action\)/, 'failed actions must not poison the next queued action');
+assert.match(handlers, /roomActions\.get\(code\) === current\) roomActions\.delete\(code\)/, 'only the last queued action may clean up its room');
+assert.match(handlers, /enqueueRoomAction\(code, \(\) => handler\(input\)\)/, 'socket events must enter the room queue');
+assert.match(handlers, /socket\.on\('disconnect'[\s\S]*?enqueueRoomAction\(code, async/, 'disconnect updates must share the same room queue');
+
 console.log('THC U Know socket-bound player authority contract passed.');
