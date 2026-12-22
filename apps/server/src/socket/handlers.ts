@@ -22,13 +22,32 @@ function boundPlayerId(socket: Socket): string {
   return String(socket.data.playerId ?? '');
 }
 
+// Serialize room mutations within this Node process. Distributed workers need a shared lock.
+const roomActions = new Map<string, Promise<void>>();
+
+function enqueueRoomAction(code: string, action: () => Promise<void> | void): Promise<void> {
+  const previous = roomActions.get(code) ?? Promise.resolve();
+  const current = previous.catch(() => undefined).then(action);
+  roomActions.set(code, current);
+  return current.finally(() => {
+    if (roomActions.get(code) === current) roomActions.delete(code);
+  });
+}
+
 function safeOn(
   socket: Socket,
   event: string,
   handler: (payload: SocketPayload) => Promise<void> | void
 ): void {
   socket.on(event, payload => {
-    void Promise.resolve().then(() => handler(payload as SocketPayload)).catch(error => {
+    const input = payload as SocketPayload;
+    // Join/rejoin target the requested room; other events use the existing binding.
+    const code = (event === Events.SESSION_JOIN || event === Events.SESSION_REJOIN)
+      ? payloadString(input, 'code').trim().toUpperCase()
+      : String(socket.data.sessionCode ?? '').trim().toUpperCase();
+    void (code
+      ? enqueueRoomAction(code, () => handler(input))
+      : Promise.resolve().then(() => handler(input))).catch(error => {
       console.error(`Socket handler failed for ${event}`, error);
       emitSocketError(socket);
     });
@@ -261,15 +280,16 @@ export function registerSocketHandlers(io: Server, store: SessionStore): void {
     });
 
     socket.on('disconnect', () => {
-      void (async () => {
-        const playerId = socket.data.playerId;
-        if (!playerId) return;
+      const code = String(socket.data.sessionCode ?? '').trim().toUpperCase();
+      const playerId = socket.data.playerId;
+      if (!code || !playerId) return;
+      void enqueueRoomAction(code, async () => {
         const session = await store.markDisconnected(playerId);
         if (session) {
           broadcastSession(io, session);
           broadcastGame(io, session);
         }
-      })().catch(error => {
+      }).catch(error => {
         console.error('Socket disconnect handler failed', error);
       });
     });
