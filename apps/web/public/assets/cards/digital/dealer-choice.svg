@@ -1,17 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 336 504">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0d3d1a"/>
-      <stop offset="0.34" stop-color="#5b177a"/>
-      <stop offset="0.68" stop-color="#c46610"/>
-      <stop offset="1" stop-color="#0b4d83"/>
+    <linearGradient id="dc_bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#173a25"/>
+      <stop offset="52%" stop-color="#2d144a"/>
+      <stop offset="100%" stop-color="#12263f"/>
     </linearGradient>
+    <radialGradient id="dc_glow" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#ffdf75" stop-opacity="0.42"/>
+      <stop offset="58%" stop-color="#9fea4d" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+    </radialGradient>
+    <pattern id="dc_pat" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M16 4 L28 16 L16 28 L4 16 Z" fill="none" stroke="#ffffff" stroke-opacity="0.065" stroke-width="1.2"/>
+      <circle cx="16" cy="16" r="1.4" fill="#ffffff" fill-opacity="0.08"/>
+    </pattern>
   </defs>
-  <rect width="336" height="504" rx="38" fill="url(#bg)"/>
-  <rect x="18" y="18" width="300" height="468" rx="28" fill="none" stroke="#f4ffe8" stroke-width="10"/>
-  <circle cx="168" cy="242" r="102" fill="#111" stroke="#f4ffe8" stroke-width="8"/>
-  <path d="M105 234c25-36 101-36 126 0-15 49-111 49-126 0Z" fill="#f4ffe8"/>
-  <path d="M128 258h80v22h-80z" fill="#f4ffe8"/>
-  <text x="168" y="82" text-anchor="middle" font-family="Arial" font-size="26" font-weight="900" fill="#f4ffe8">THC U KNOW</text>
-  <text x="168" y="426" text-anchor="middle" font-family="Arial" font-size="27" font-weight="900" fill="#f4ffe8">DEALER'S CHOICE</text>
+  <rect width="336" height="504" rx="28" fill="url(#dc_bg)"/>
+  <rect width="336" height="504" rx="28" fill="url(#dc_pat)"/>
+  <rect width="336" height="504" rx="28" fill="url(#dc_glow)"/>
+  <rect x="14" y="14" width="308" height="476" rx="20" fill="none" stroke="#f7f1de" stroke-opacity="0.28" stroke-width="2.5"/>
+  <rect x="22" y="22" width="292" height="460" rx="15" fill="none" stroke="#ffdf75" stroke-opacity="0.42" stroke-width="1.5"/>
+  <path d="M36 52 L36 36 L52 36 M284 36 L300 36 L300 52 M36 452 L36 468 L52 468 M284 468 L300 468 L300 452" fill="none" stroke="#f7f1de" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="168" cy="242" rx="112" ry="136" transform="rotate(-14 168 242)" fill="rgba(4,10,6,0.28)" stroke="#f7f1de" stroke-opacity="0.32" stroke-width="2.5"/>
+  <ellipse cx="168" cy="242" rx="96" ry="118" transform="rotate(-14 168 242)" fill="rgba(255,255,255,0.03)" stroke="#ffdf75" stroke-opacity="0.36" stroke-width="1.5"/>
+  <g opacity="0.28">
+          <path d="M168 144 A98 98 0 0 1 266 242 L168 242 Z" fill="#9fea4d"/>
+          <path d="M266 242 A98 98 0 0 1 168 340 L168 242 Z" fill="#4aa6f7"/>
+          <path d="M168 340 A98 98 0 0 1 70 242 L168 242 Z" fill="#ffdf75"/>
+          <path d="M70 242 A98 98 0 0 1 168 144 L168 242 Z" fill="#b47bff"/>
+        </g>
+        <circle cx="168" cy="242" r="98" fill="none" stroke="#f7f1de" stroke-opacity="0.35" stroke-width="3"/>
+        <circle cx="168" cy="242" r="64" fill="#0d1410" fill-opacity="0.55" stroke="#ffdf75" stroke-opacity="0.5" stroke-width="2"/>
+        <path d="M168 190 L182 228 L222 242 L182 256 L168 294 L154 256 L114 242 L154 228 Z" fill="#ffdf75" fill-opacity="0.55"/>
+  <rect x="0" y="0" width="336" height="504" rx="28" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
 </svg>

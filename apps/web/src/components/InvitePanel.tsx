@@ -38,16 +38,26 @@ export function InvitePanel({ code }: Props) {
 
   return (
     <section className="panel invite-panel">
-      <h2>Invite Players</h2>
-      <p className="session-code" aria-label={`Session code ${code}`}>{code}</p>
-      <div className="invite-actions">
-        <button type="button" onClick={shareInvite}>Share Invite</button>
-        <button type="button" onClick={() => copy(inviteUrl, 'Invite link')}>Copy Invite Link</button>
-        <button type="button" onClick={() => copy(code, 'Session code')}>Copy Session Code</button>
-        <button type="button" onClick={() => copy(discordText, 'Discord invite command')}>Copy Discord Invite</button>
+      <div className="panel-heading">
+        <h2>Invite Players</h2>
+        <p className="panel-subtitle">Share this code or scan the QR from a phone to join instantly.</p>
       </div>
-      <p className="invite-status" role="status" aria-live="polite">{status}</p>
-      <QRCodeSVG value={inviteUrl} size={136} aria-label="QR code for the THC U Know invite link" />
+      <div className="invite-top">
+        <div className="qr-frame">
+          <QRCodeSVG value={inviteUrl} size={124} bgColor="#ffffff" fgColor="#0b1f12" aria-label="QR code for the THC U Know invite link" />
+        </div>
+        <div className="invite-code-block">
+          <span className="code-caption">Room Code</span>
+          <p className="session-code" aria-label={`Session code ${code}`}>{code}</p>
+          <button className="btn-primary btn-block" type="button" onClick={shareInvite}>Share Invite</button>
+        </div>
+      </div>
+      <div className="invite-actions">
+        <button className="btn-secondary" type="button" onClick={() => copy(inviteUrl, 'Invite link')}>Copy Invite Link</button>
+        <button className="btn-secondary" type="button" onClick={() => copy(code, 'Session code')}>Copy Session Code</button>
+        <button className="btn-secondary" type="button" onClick={() => copy(discordText, 'Discord invite command')}>Copy Discord Invite</button>
+      </div>
+      <p className={`invite-status${status ? ' is-visible' : ''}`} role="status" aria-live="polite">{status}</p>
     </section>
   );
 }

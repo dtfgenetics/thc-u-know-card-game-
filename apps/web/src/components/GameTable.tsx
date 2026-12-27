@@ -7,6 +7,7 @@ import { ChatBox } from './ChatBox';
 import { PlayerRail } from './PlayerRail';
 import { ThcCard } from './ThcCard';
 import { createScreenWakeLockController } from '../browserExperience';
+import { cardBackArt } from '../assets/cardVisualAssets';
 
 type Props = {
   playerId: string;
@@ -211,7 +212,7 @@ export function GameTable({ playerId, publicState, privateState, socketConnected
         ? `${publicState.pendingDraw}-card draw pressure is active. ${playableCount} legal response${playableCount === 1 ? '' : 's'} in hand.`
         : `Draw ${publicState.pendingDraw} card${publicState.pendingDraw === 1 ? '' : 's'} from the Stash to clear the pressure.`
       : isMyTurn && playableCount > 0
-        ? `${playableCount} playable card${playableCount === 1 ? '' : 's'} match the ${publicState.activeColor} strain, top card, or wild rules.`
+        ? `${playableCount} playable card${playableCount === 1 ? ' matches' : 's match'} the ${publicState.activeColor} strain, top card, or wild rules.`
         : isMyTurn
           ? 'No legal card is in your hand right now.'
           : 'Watch the table. Your hand unlocks automatically when the turn reaches you.';
@@ -344,12 +345,12 @@ export function GameTable({ playerId, publicState, privateState, socketConnected
           </div>
         </section>
         <div className="status-row">
-          <strong>Active strain: {publicState.activeColor}</strong>
-          <span>Direction: {publicState.direction === 1 ? 'Clockwise' : 'Counter-clockwise'}</span>
+          <span className="status-item"><strong>Strain:</strong> <span className={`strain-dot card-${publicState.activeColor}`} aria-hidden="true" /> {publicState.activeColor}</span>
+          <span className="status-item"><strong>Flow:</strong> {publicState.direction === 1 ? '↻ Clockwise' : '↺ Counter-clockwise'}</span>
           {publicState.pendingDraw > 0 && <span className="danger">Pending draw: {publicState.pendingDraw}</span>}
-          <label className="sound-toggle">
+          <label className={`sound-toggle${soundEnabled ? ' is-on' : ''}`}>
             <input type="checkbox" checked={soundEnabled} onChange={toggleSound} />
-            <span>Sound</span>
+            <span>{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
           </label>
         </div>
         <div className="piles">
@@ -358,13 +359,17 @@ export function GameTable({ playerId, publicState, privateState, socketConnected
             type="button"
             disabled={!isMyTurn || actionPending || !socketConnected}
             onClick={draw}
+            aria-label={`Draw from Stash (${publicState.drawPileCount} cards left)`}
           >
-            <span>{drawRecommended ? 'Draw here' : 'Stash'}</span>
-            <strong>{publicState.drawPileCount}</strong>
-            {drawRecommended && <small>No legal card</small>}
+            <div className="deck-stack" aria-hidden="true">
+              <img className="deck-back-art" src={cardBackArt()} alt="" />
+              <span className="deck-count-badge">{publicState.drawPileCount}</span>
+            </div>
+            <span className="pile-caption">{drawRecommended ? 'Draw Card' : 'Stash'}</span>
+            {drawRecommended && <small className="draw-hint">No legal card</small>}
           </button>
-          <div className="pile ashtray" key={publicState.topDiscard.id}>
-            <span>Ashtray</span>
+          <div className="pile ashtray" key={publicState.topDiscard.id} data-active-color={publicState.activeColor}>
+            <span className="pile-caption">Ashtray</span>
             <ThcCard card={publicState.topDiscard} zone="discard" />
           </div>
         </div>
@@ -401,7 +406,7 @@ export function GameTable({ playerId, publicState, privateState, socketConnected
                   : 'Cards are dimmed until your turn.'}
             </p>
           </div>
-          <button type="button" disabled={!canCallThcUKnow || actionPending || !socketConnected} onClick={callThcUKnow}>
+          <button className={`btn-callout${canCallThcUKnow ? ' is-ready' : ''}`} type="button" disabled={!canCallThcUKnow || actionPending || !socketConnected} onClick={callThcUKnow}>
             {localPlayer?.calledThcUKnow ? 'THC U Know called' : 'THC U Know!'}
           </button>
         </div>

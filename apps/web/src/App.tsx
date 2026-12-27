@@ -26,7 +26,7 @@ type SocketErrorPayload = {
 };
 
 const savedSessionKey = 'thc-u-know-session';
-const logoPath = 'assets/logos/thc-u-know-logo.svg?v=20260707';
+const logoPath = 'assets/logos/thc-u-know-logo.svg?v=20261226';
 
 type SavedSession = {
   code: string;
@@ -205,19 +205,30 @@ export function App() {
     : connectionFailed
       ? 'Multiplayer server unavailable. Reconnect is required before hosting or joining.'
       : 'Connecting to multiplayer server…';
+  const connectionState = socketConnected ? 'connected' : connectionFailed ? 'error' : 'connecting';
+  const modeLabel = (value: GameMode) => {
+    if (value === 'fast-sesh') return 'Fast Sesh';
+    if (value === 'no-mercy') return 'No Mercy';
+    if (value === 'party') return 'Party';
+    return 'Classic';
+  };
 
   return (
     <div className="app-shell">
       <header className="hero">
-        <img className="hero-logo" src={logoPath} alt="THC U Know" />
-        <p className="eyebrow">Online multiplayer parody card game</p>
-        <h1>THC U Know</h1>
-        <p>Host a Smoke Circle, invite friends, and play original UNNO-style cannabis parody rules.</p>
+        <div className="hero-lockup">
+          <img className="hero-logo" src={logoPath} alt="THC U Know emblem" />
+          <div className="hero-copy">
+            <p className="eyebrow">DTF Game Hub · 2–8 Players</p>
+            <h1>THC U Know</h1>
+            <p className="hero-subtitle">Host a private Smoke Circle, share the room code, and play original cannabis-parody card rules.</p>
+          </div>
+        </div>
+        <p className={`connection-status is-${connectionState}`} data-state={connectionState} role="status" aria-live="polite">
+          <span className="status-dot" aria-hidden="true" />
+          {connectionCopy}
+        </p>
       </header>
-
-      <p className="connection-status" role="status" aria-live="polite">
-        {connectionCopy}
-      </p>
 
       {error && <div className="error-box" role="alert" aria-live="assertive">{error}</div>}
       {connectionFailed && (
@@ -228,76 +239,110 @@ export function App() {
 
       {!session && (
         <section className="panel start-panel" aria-labelledby="session-start-heading">
-          <h2 id="session-start-heading">Start or join a Smoke Circle</h2>
-          <label>
-            Player name
-            <input
-              value={name}
-              onChange={onNameChange}
-              placeholder="Enter your name"
-              autoComplete="nickname"
-              maxLength={32}
-            />
-          </label>
-          <label>
-            Game mode
-            <select value={mode} onChange={onModeChange}>
-              <option value="classic">Classic Mode</option>
-              <option value="party">Party Mode</option>
-              <option value="fast-sesh">Fast Sesh</option>
-              <option value="no-mercy">No Mercy</option>
-            </select>
-          </label>
-          <div className="button-row">
-            <button type="button" disabled={!name.trim() || !socketConnected} onClick={hostGame}>Host Smoke Circle</button>
+          <div className="panel-heading">
+            <h2 id="session-start-heading">Start or join a Smoke Circle</h2>
+            <p className="panel-subtitle">Pick your seat name, then host a new table or jump into a friend&apos;s room.</p>
           </div>
-          <label>
-            Session code
-            <input
-              value={code}
-              onChange={onCodeChange}
-              placeholder="ABC123"
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellCheck={false}
-              aria-describedby="session-code-help"
-            />
-          </label>
-          <p id="session-code-help">Paste the invite code exactly as shared. Spaces are removed automatically.</p>
-          <button type="button" disabled={!name.trim() || !code.trim() || !socketConnected} onClick={joinGame}>Join Smoke Circle</button>
-          {savedSession && <button className="ghost-button" type="button" onClick={clearSavedSession}>Forget Saved Session</button>}
+          <div className="start-fields">
+            <label>
+              Player name
+              <input
+                value={name}
+                onChange={onNameChange}
+                placeholder="Enter your name"
+                autoComplete="nickname"
+                maxLength={32}
+              />
+            </label>
+            <label>
+              Game mode
+              <select value={mode} onChange={onModeChange}>
+                <option value="classic">Classic Mode · 7 cards</option>
+                <option value="party">Party Mode · Chaos deck</option>
+                <option value="fast-sesh">Fast Sesh · 5 cards</option>
+                <option value="no-mercy">No Mercy · Draw stacking</option>
+              </select>
+            </label>
+          </div>
+          <button className="btn-primary btn-block" type="button" disabled={!name.trim() || !socketConnected} onClick={hostGame}>
+            Host Smoke Circle
+          </button>
+          <div className="section-divider" aria-hidden="true"><span>or join with a code</span></div>
+          <div className="join-row">
+            <label className="join-code-field">
+              Session code
+              <input
+                value={code}
+                onChange={onCodeChange}
+                placeholder="ABC123"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                aria-describedby="session-code-help"
+              />
+            </label>
+            <button className="btn-secondary join-submit" type="button" disabled={!name.trim() || !code.trim() || !socketConnected} onClick={joinGame}>
+              Join Smoke Circle
+            </button>
+          </div>
+          <p className="field-help" id="session-code-help">Paste the invite code exactly as shared. Spaces are removed automatically.</p>
+          {savedSession && (
+            <button className="ghost-button btn-quiet" type="button" onClick={clearSavedSession}>
+              Forget Saved Session
+            </button>
+          )}
         </section>
       )}
 
       {session && player && (
         <section className="lobby-grid" aria-label={`Smoke Circle ${session.code}`}>
           <InvitePanel code={session.code} />
-          <section className="panel">
-            <h2>Smoke Circle</h2>
-            {session.settings && <p>Mode: <strong>{session.settings.mode}</strong> | Hand: <strong>{session.settings.startingHandSize}</strong> | Target: <strong>{session.settings.targetScore}</strong></p>}
-            <p role="status" aria-live="polite">
+          <section className="panel room-panel">
+            <div className="panel-heading">
+              <h2>Smoke Circle</h2>
+              {session.settings && (
+                <div className="room-meta-pills">
+                  <span>{modeLabel(session.settings.mode)}</span>
+                  <span>{session.settings.startingHandSize}-card hand</span>
+                  <span>Target {session.settings.targetScore}</span>
+                </div>
+              )}
+            </div>
+            <p className="room-status" role="status" aria-live="polite">
               {session.players.length} player{session.players.length === 1 ? '' : 's'} in the room. {session.started ? 'Game started.' : isHost ? 'You are the host.' : 'Waiting for the host to start.'}
             </p>
             <ul className="player-list">
-              {session.players.map(item => (
-                <li key={item.id}>
-                  <span>{item.host ? 'Host: ' : ''}{item.name}{item.connected ? '' : ' | disconnected'}</span>
+              {session.players.map((item, idx) => (
+                <li key={item.id} className={!item.connected ? 'is-offline' : ''}>
+                  <div className="lobby-player-info">
+                    <span className={`seat-avatar seat-${idx % 6}`} aria-hidden="true">
+                      {item.name.slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="lobby-player-name">
+                      <strong>{item.name}</strong>
+                      <span className="lobby-player-tags">
+                        {item.host && <em className="tag-host">Host</em>}
+                        {item.id === player.id && <em className="tag-you">You</em>}
+                        {!item.connected && <em className="tag-offline">Offline</em>}
+                      </span>
+                    </span>
+                  </div>
                   {isHost && item.id !== player.id && !session.started && (
-                    <button type="button" onClick={() => kick(item.id)} aria-label={`Kick ${item.name} from the Smoke Circle`}>Kick</button>
+                    <button className="btn-danger" type="button" onClick={() => kick(item.id)} aria-label={`Kick ${item.name} from the Smoke Circle`}>Kick</button>
                   )}
                 </li>
               ))}
             </ul>
-            <button type="button" disabled={!canStartLobby} onClick={startGame}>
+            <button className="btn-primary btn-block" type="button" disabled={!canStartLobby} onClick={startGame}>
               Start Game
             </button>
-            {session.players.length < 2 && <p>Waiting for at least one more player.</p>}
+            {session.players.length < 2 && <p className="field-help center">Waiting for at least one more player to join.</p>}
             {disconnectedPlayers.length > 0 && (
-              <p role="status">
+              <p className="field-help warn center" role="status">
                 Waiting for {disconnectedPlayers.map(item => item.name).join(', ')} to reconnect before the host can start.
               </p>
             )}
-            {!isHost && !session.started && <p>Only the host can start the game.</p>}
+            {!isHost && !session.started && <p className="field-help center">Only the host can start the game.</p>}
           </section>
         </section>
       )}

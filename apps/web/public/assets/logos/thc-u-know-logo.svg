@@ -1,7 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360">
-  <rect width="900" height="360" rx="48" fill="#071107"/>
-  <circle cx="165" cy="180" r="104" fill="#102f16" stroke="#9fea4d" stroke-width="14"/>
-  <path d="M165 82c28 40 62 66 100 76-28 18-56 24-84 16 22 34 34 72 34 116-20-31-37-48-50-51-13 3-30 20-50 51 0-44 12-82 34-116-28 8-56 2-84-16 38-10 72-36 100-76Z" fill="#9fea4d"/>
-  <text x="310" y="156" font-family="Arial" font-size="82" font-weight="900" fill="#f4ffe8">THC</text>
-  <text x="310" y="242" font-family="Arial" font-size="74" font-weight="900" fill="#9fea4d">U KNOW</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs>
+    <linearGradient id="lg_ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff0b3"/>
+      <stop offset="50%" stop-color="#9fea4d"/>
+      <stop offset="100%" stop-color="#2ca14a"/>
+    </linearGradient>
+    <radialGradient id="lg_bg" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#1e5730"/>
+      <stop offset="100%" stop-color="#07180d"/>
+    </radialGradient>
+  </defs>
+  <circle cx="90" cy="90" r="82" fill="url(#lg_bg)" stroke="url(#lg_ring)" stroke-width="7"/>
+  <circle cx="90" cy="90" r="71" fill="none" stroke="#f7f1de" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="6 6"/>
+  <g fill="#9fea4d" color="#9fea4d">
+    <g transform="translate(90,84) scale(0.92)">
+      <path d="M0-58 C9-38 14-18 12 4 C24-8 38-20 54-24 C44-4 30 10 14 18 C28 16 42 16 56 22 C40 31 24 33 10 29 C16 40 20 50 18 60 C9 52 3 42 0 32 C-3 42-9 52-18 60 C-20 50-16 40-10 29 C-24 33-40 31-56 22 C-42 16-28 16-14 18 C-30 10-44-4-54-24 C-38-20-24-8-12 4 C-14-18-9-38 0-58Z"/>
+      <path d="M0 28 L0 72" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/>
+    </g></g>
+  <rect x="34" y="128" width="112" height="24" rx="12" fill="#06140b" stroke="#ffdf75" stroke-opacity="0.65" stroke-width="1.5"/>
+  <text x="90" y="144" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="900" letter-spacing="1.8" fill="#f7f1de">CARD GAME</text>
 </svg>
