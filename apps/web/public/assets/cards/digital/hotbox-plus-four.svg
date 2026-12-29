@@ -1,8 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 336 504">
-  <rect width="336" height="504" rx="38" fill="#111"/>
-  <rect x="18" y="18" width="300" height="468" rx="28" fill="none" stroke="#f4ffe8" stroke-width="10"/>
-  <circle cx="168" cy="246" r="88" fill="#9fea4d" opacity="0.26"/>
-  <text x="168" y="110" text-anchor="middle" font-family="Arial" font-size="36" font-weight="900" fill="#f4ffe8">HOTBOX</text>
-  <text x="168" y="286" text-anchor="middle" font-family="Arial" font-size="112" font-weight="900" fill="#9fea4d">+4</text>
-  <text x="168" y="424" text-anchor="middle" font-family="Arial" font-size="23" font-weight="900" fill="#f4ffe8">CHOOSE + DRAW</text>
+  <defs>
+    <linearGradient id="hb_bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a2b14"/>
+      <stop offset="52%" stop-color="#3d163f"/>
+      <stop offset="100%" stop-color="#0d1a2e"/>
+    </linearGradient>
+    <radialGradient id="hb_glow" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#ff9a52" stop-opacity="0.42"/>
+      <stop offset="58%" stop-color="#9fea4d" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+    </radialGradient>
+    <pattern id="hb_pat" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M16 4 L28 16 L16 28 L4 16 Z" fill="none" stroke="#ffffff" stroke-opacity="0.065" stroke-width="1.2"/>
+      <circle cx="16" cy="16" r="1.4" fill="#ffffff" fill-opacity="0.08"/>
+    </pattern>
+  </defs>
+  <rect width="336" height="504" rx="28" fill="url(#hb_bg)"/>
+  <rect width="336" height="504" rx="28" fill="url(#hb_pat)"/>
+  <rect width="336" height="504" rx="28" fill="url(#hb_glow)"/>
+  <rect x="14" y="14" width="308" height="476" rx="20" fill="none" stroke="#f7f1de" stroke-opacity="0.28" stroke-width="2.5"/>
+  <rect x="22" y="22" width="292" height="460" rx="15" fill="none" stroke="#ff9a52" stroke-opacity="0.42" stroke-width="1.5"/>
+  <path d="M36 52 L36 36 L52 36 M284 36 L300 36 L300 52 M36 452 L36 468 L52 468 M284 468 L300 468 L300 452" fill="none" stroke="#f7f1de" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="168" cy="242" rx="112" ry="136" transform="rotate(-14 168 242)" fill="rgba(4,10,6,0.28)" stroke="#f7f1de" stroke-opacity="0.32" stroke-width="2.5"/>
+  <ellipse cx="168" cy="242" rx="96" ry="118" transform="rotate(-14 168 242)" fill="rgba(255,255,255,0.03)" stroke="#ff9a52" stroke-opacity="0.36" stroke-width="1.5"/>
+  <g opacity="0.30">
+          <path d="M168 144 A98 98 0 0 1 266 242 L168 242 Z" fill="#63d348"/>
+          <path d="M266 242 A98 98 0 0 1 168 340 L168 242 Z" fill="#4aa6f7"/>
+          <path d="M168 340 A98 98 0 0 1 70 242 L168 242 Z" fill="#ffbd59"/>
+          <path d="M70 242 A98 98 0 0 1 168 144 L168 242 Z" fill="#a86dff"/>
+        </g>
+        <g fill="none" stroke="#f7f1de" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round">
+          <path d="M126 270 C112 240 132 224 124 198"/>
+          <path d="M168 278 C154 240 184 222 168 188"/>
+          <path d="M210 270 C196 240 218 224 210 198"/>
+        </g>
+  <rect x="0" y="0" width="336" height="504" rx="28" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
 </svg>

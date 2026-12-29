@@ -37,7 +37,7 @@ export const cardManifest: CardManifestEntry[] = [
     copies: { classic: 2, party: 2, 'fast-sesh': 2, 'no-mercy': 2 },
     needsChosenColor: false,
     needsTarget: false,
-    effect: 'Reverse turn direction. Acts as a skip in two-player games.'
+    effect: 'Reverse turn order. Skips in 2-player.'
   },
   {
     kind: 'pack-two',
@@ -47,7 +47,7 @@ export const cardManifest: CardManifestEntry[] = [
     copies: { classic: 2, party: 2, 'fast-sesh': 2, 'no-mercy': 2 },
     needsChosenColor: false,
     needsTarget: false,
-    effect: 'Next player must draw 2 cards from the Stash.'
+    effect: 'Next player draws 2 from the Stash.'
   },
   {
     kind: 'strain-switch',
@@ -67,7 +67,7 @@ export const cardManifest: CardManifestEntry[] = [
     copies: { classic: 4, party: 4, 'fast-sesh': 4, 'no-mercy': 4 },
     needsChosenColor: true,
     needsTarget: false,
-    effect: 'Choose the active strain color. Next player must draw 4 cards from the Stash.'
+    effect: 'Pick a strain. Next player draws 4.'
   },
   {
     kind: 'dealer-choice',
@@ -87,7 +87,7 @@ export const cardManifest: CardManifestEntry[] = [
     copies: { classic: 2, party: 2, 'fast-sesh': 2, 'no-mercy': 2 },
     needsChosenColor: false,
     needsTarget: false,
-    effect: 'Reveal and play the next card from the Stash.'
+    effect: 'Reveal and play the top Stash card.'
   },
   {
     kind: 'munchies',
@@ -97,7 +97,7 @@ export const cardManifest: CardManifestEntry[] = [
     copies: { party: 1, 'no-mercy': 2 },
     needsChosenColor: false,
     needsTarget: false,
-    effect: 'Party draw card. Next player must draw 2 cards from the Stash.'
+    effect: 'Party wild: next player draws 2.'
   },
   {
     kind: 'paranoia',
@@ -107,7 +107,7 @@ export const cardManifest: CardManifestEntry[] = [
     copies: { party: 1, 'no-mercy': 2 },
     needsChosenColor: false,
     needsTarget: false,
-    effect: 'Party skip card. Skip the next player.'
+    effect: 'Party wild: skip next player.'
   },
   {
     kind: 'rotation',
@@ -117,7 +117,7 @@ export const cardManifest: CardManifestEntry[] = [
     copies: { party: 1, 'no-mercy': 2 },
     needsChosenColor: false,
     needsTarget: false,
-    effect: 'Party reverse card. Reverse turn direction.'
+    effect: 'Party wild: reverse turn order.'
   },
   {
     kind: 'tolerance-break',
@@ -127,7 +127,7 @@ export const cardManifest: CardManifestEntry[] = [
     copies: { party: 1, 'no-mercy': 2 },
     needsChosenColor: false,
     needsTarget: false,
-    effect: 'May be played against pending draw pressure. Clears pending draw pressure, then ends turn.'
+    effect: 'Clears pending draw and ends turn.'
   },
   {
     kind: 'bogart',
@@ -137,7 +137,7 @@ export const cardManifest: CardManifestEntry[] = [
     copies: { party: 1, 'no-mercy': 2 },
     needsChosenColor: false,
     needsTarget: true,
-    effect: 'Target player draws 1 card. Defaults to next player if no target is selected.'
+    effect: 'Target draws 1 (next if none).'
   },
   {
     kind: 'pass-the-tray',
@@ -147,7 +147,7 @@ export const cardManifest: CardManifestEntry[] = [
     copies: { party: 1, 'no-mercy': 2 },
     needsChosenColor: false,
     needsTarget: false,
-    effect: 'Every player passes one card in turn direction.'
+    effect: 'Everyone passes 1 card in order.'
   },
   {
     kind: 'smoke-sesh',
@@ -167,7 +167,7 @@ export const cardManifest: CardManifestEntry[] = [
     copies: { party: 1, 'no-mercy': 2 },
     needsChosenColor: false,
     needsTarget: true,
-    effect: 'Swap hands with a target player. Defaults to next player if no target is selected.'
+    effect: 'Swap hands (next if none).'
   }
 ];
 

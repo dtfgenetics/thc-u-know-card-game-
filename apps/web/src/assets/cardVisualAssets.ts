@@ -3,7 +3,7 @@ import { assetPaths } from './assetRegistry';
 
 type PlayableColor = Exclude<CardColor, 'black'>;
 type ActionKind = Exclude<CardKind, 'number'>;
-const assetVersion = '20260707';
+const assetVersion = '20261226';
 
 function versionedAsset(path: string): string {
   return `${path}?v=${assetVersion}`;
